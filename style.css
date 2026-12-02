@@ -1,0 +1,491 @@
+/* ==========================================================================
+   SPACE INVADERS: PLANETARY DEFENSE - Retro Arcade CRT Stylesheet
+   ========================================================================== */
+
+:root {
+  --bg-cabinet: #07090f;
+  --bg-bezel: #101522;
+  --border-bezel: #26324d;
+  --phosphor-green: #39ff14;
+  --phosphor-cyan: #00f0ff;
+  --phosphor-gold: #ffd500;
+  --phosphor-red: #ff3355;
+  --phosphor-magenta: #ff4dff;
+  --text-main: #f1f5ff;
+  --text-muted: #93a4c7;
+  --font-arcade: "Courier New", Courier, "Lucida Console", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 25%, #161d33 0%, #06080d 70%);
+  color: var(--text-main);
+  font-family: var(--font-arcade);
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.arcade-wrapper {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.arcade-cabinet {
+  width: min(960px, calc((100vh - 130px) * 1.6), 100%);
+  background: linear-gradient(180deg, #161d2f 0%, #0d121f 100%);
+  border: 3px solid var(--border-bezel);
+  border-radius: 14px;
+  padding: 12px 14px 10px;
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.85),
+    0 0 28px rgba(0, 240, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   TOP ARCADE HUD
+   -------------------------------------------------------------------------- */
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: #06080e;
+  border: 2px solid #24304a;
+  border-radius: 8px;
+}
+
+.hud-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.hud-value {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--phosphor-green);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
+}
+
+.highlight-gold {
+  color: var(--phosphor-gold);
+  text-shadow: 0 0 8px rgba(255, 213, 0, 0.45);
+}
+
+.highlight-cyan {
+  color: var(--phosphor-cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.45);
+}
+
+.hud-lives {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.life-icon {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.hud-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.arcade-icon-btn {
+  background: #141c2e;
+  color: var(--text-main);
+  border: 2px solid #35476d;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: var(--font-arcade);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.arcade-icon-btn:hover {
+  border-color: var(--phosphor-cyan);
+  background: #1b2640;
+}
+
+.arcade-icon-btn:active {
+  transform: translateY(1px);
+}
+
+.arcade-icon-btn.muted {
+  color: var(--phosphor-red);
+  border-color: #6b2535;
+}
+
+/* --------------------------------------------------------------------------
+   CRT SCREEN FRAME & CANVAS
+   -------------------------------------------------------------------------- */
+.screen-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 600;
+  background: #000;
+  border: 4px solid #040509;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.9),
+    0 0 0 2px #26324d;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0.16) 4px
+  );
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   OVERLAY SCREENS
+   -------------------------------------------------------------------------- */
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 7, 14, 0.82);
+  z-index: 5;
+}
+
+.screen-overlay.active {
+  display: flex;
+}
+
+.banner-overlay {
+  background: rgba(5, 7, 14, 0.55);
+  pointer-events: none;
+}
+
+.overlay-card {
+  width: min(600px, 95%);
+  max-height: 94%;
+  overflow-y: auto;
+  background: rgba(10, 14, 26, 0.94);
+  border: 2px solid var(--phosphor-cyan);
+  border-radius: 10px;
+  padding: 22px 24px;
+  text-align: center;
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.22);
+}
+
+.compact-card {
+  width: min(440px, 92%);
+}
+
+.danger-card {
+  border-color: var(--phosphor-red);
+  box-shadow: 0 0 32px rgba(255, 51, 85, 0.28);
+}
+
+.victory-card {
+  border-color: var(--phosphor-gold);
+  box-shadow: 0 0 36px rgba(255, 213, 0, 0.3);
+}
+
+.arcade-kicker {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--phosphor-cyan);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.game-title {
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1.1;
+  letter-spacing: 3px;
+  color: var(--phosphor-green);
+  text-shadow:
+    0 0 12px rgba(57, 255, 20, 0.65),
+    3px 3px 0 #0a2e08;
+  margin-bottom: 12px;
+}
+
+.game-subtitle {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(14px, 2.2vw, 20px);
+  letter-spacing: 4px;
+  color: var(--phosphor-gold);
+  text-shadow: 0 0 10px rgba(255, 213, 0, 0.55);
+}
+
+.story-blurb {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cdd8f0;
+  margin-bottom: 14px;
+}
+
+.score-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 8px 14px;
+  justify-items: start;
+  width: fit-content;
+  margin: 0 auto 18px;
+  padding: 10px 16px;
+  background: rgba(4, 7, 15, 0.85);
+  border: 1px solid #263452;
+  border-radius: 6px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #e6eeff;
+}
+
+.legend-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.arcade-btn {
+  display: inline-block;
+  font-family: var(--font-arcade);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 11px 28px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.15s, filter 0.15s;
+}
+
+.arcade-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.arcade-btn:active {
+  transform: translateY(1px);
+}
+
+.primary-btn {
+  background: var(--phosphor-green);
+  color: #031204;
+  border-color: #a9ff98;
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.45);
+}
+
+.secondary-btn {
+  background: #1c263f;
+  color: var(--text-main);
+  border-color: #465b88;
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.controls-hint {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: left;
+  padding-top: 10px;
+  border-top: 1px dashed #2a3959;
+}
+
+.controls-hint strong {
+  color: var(--phosphor-cyan);
+}
+
+/* Banner Box */
+.banner-box {
+  background: rgba(8, 12, 24, 0.92);
+  border: 2px solid var(--phosphor-gold);
+  border-radius: 8px;
+  padding: 18px 34px;
+  text-align: center;
+  box-shadow: 0 0 28px rgba(255, 213, 0, 0.3);
+}
+
+.banner-title {
+  font-size: clamp(22px, 3.6vw, 32px);
+  letter-spacing: 3px;
+  color: var(--phosphor-gold);
+  text-shadow: 0 0 12px rgba(255, 213, 0, 0.55);
+  margin-bottom: 6px;
+}
+
+.banner-desc {
+  font-size: 13px;
+  color: #dce6ff;
+  letter-spacing: 1px;
+}
+
+/* Game Over / Victory Typography */
+.overlay-heading {
+  font-size: 32px;
+  letter-spacing: 4px;
+  margin-bottom: 10px;
+  color: var(--phosphor-cyan);
+}
+
+.danger-text {
+  color: var(--phosphor-red);
+  text-shadow: 0 0 14px rgba(255, 51, 85, 0.65);
+}
+
+.victory-text {
+  color: var(--phosphor-gold);
+  text-shadow: 0 0 14px rgba(255, 213, 0, 0.65);
+}
+
+.overlay-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cdd8f0;
+  margin-bottom: 16px;
+}
+
+.final-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  background: rgba(5, 8, 16, 0.9);
+  border: 1px solid #2b3a5c;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.final-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.final-stats span {
+  color: var(--text-muted);
+}
+
+.final-stats strong {
+  color: var(--phosphor-green);
+}
+
+.record-badge {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: rgba(255, 213, 0, 0.16);
+  border: 1px solid var(--phosphor-gold);
+  color: var(--phosphor-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  animation: pulseBadge 0.8s infinite alternate;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes pulseBadge {
+  from {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   BOTTOM FOOTER
+   -------------------------------------------------------------------------- */
+.cabinet-footer {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 700px) {
+  .hud-value {
+    font-size: 16px;
+  }
+
+  .controls-hint {
+    grid-template-columns: 1fr;
+  }
+
+  .overlay-card {
+    padding: 14px 16px;
+  }
+
+  .score-table {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACE INVADERS: PLANETARY DEFENSE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade-wrapper">
+    <main class="arcade-cabinet" aria-label="Space Invaders Planetary Defense">
+      <!-- Top Arcade HUD -->
+      <header class="hud-bar">
+        <div class="hud-block">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">00000</span>
+        </div>
+
+        <div class="hud-block">
+          <span class="hud-label">HI-SCORE</span>
+          <span id="hud-hiscore" class="hud-value highlight-gold">00000</span>
+        </div>
+
+        <div class="hud-block">
+          <span class="hud-label">PLANET</span>
+          <span id="hud-planet" class="hud-value highlight-cyan">1-MARS</span>
+        </div>
+
+        <div class="hud-block">
+          <span class="hud-label">LIVES</span>
+          <div id="hud-lives" class="hud-lives" aria-label="Vidas restantes"></div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-mute" class="arcade-icon-btn" type="button" title="Silenciar / Activar Audio (M)">
+            SFX: ON
+          </button>
+          <button id="btn-pause" class="arcade-icon-btn" type="button" title="Pausar (P)">
+            PAUSE
+          </button>
+        </div>
+      </header>
+
+      <!-- Viewport with Canvas & Overlays -->
+      <section class="screen-frame">
+        <canvas id="gameCanvas" width="960" height="600"></canvas>
+        <div class="crt-scanlines" aria-hidden="true"></div>
+
+        <!-- START SCREEN -->
+        <div id="overlay-start" class="screen-overlay active">
+          <div class="overlay-card start-card">
+            <p class="arcade-kicker">1978 RETRO PLATFORMER EDITION</p>
+            <h1 class="game-title">
+              SPACE INVADERS
+              <span class="game-subtitle">PLANETARY DEFENSE</span>
+            </h1>
+
+            <p class="story-blurb">
+              La invasión alienígena avanza por el sistema solar. Salta entre plataformas,
+              protege los búnkeres y detén la flota desde Marte hasta la batalla final en la Luna.
+            </p>
+
+            <!-- Pixel Art Score Table rendered dynamically by JS into mini canvases -->
+            <div class="score-table" aria-label="Tabla de puntuación">
+              <div class="score-row">
+                <canvas class="legend-sprite" data-sprite="ufo" width="48" height="24"></canvas>
+                <span>= ? MYSTERY</span>
+              </div>
+              <div class="score-row">
+                <canvas class="legend-sprite" data-sprite="squid" width="36" height="24"></canvas>
+                <span>= 30 PTS</span>
+              </div>
+              <div class="score-row">
+                <canvas class="legend-sprite" data-sprite="crab" width="36" height="24"></canvas>
+                <span>= 20 PTS</span>
+              </div>
+              <div class="score-row">
+                <canvas class="legend-sprite" data-sprite="octopus" width="36" height="24"></canvas>
+                <span>= 10 PTS</span>
+              </div>
+            </div>
+
+            <button id="btn-start" class="arcade-btn primary-btn" type="button">
+              START
+            </button>
+
+            <div class="controls-hint">
+              <span><strong>MOVER:</strong> A/D o &larr;/&rarr;</span>
+              <span><strong>SALTAR:</strong> Espacio / W / &uarr;</span>
+              <span><strong>BAJAR PLATAFORMA:</strong> S / &darr;</span>
+              <span><strong>DISPARAR:</strong> Z / Enter / Clic</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL INTRO / TRANSITION OVERLAY -->
+        <div id="overlay-banner" class="screen-overlay banner-overlay">
+          <div class="banner-box">
+            <p id="banner-kicker" class="arcade-kicker">SECTOR 01</p>
+            <h2 id="banner-title" class="banner-title">PLANETA MARTE</h2>
+            <p id="banner-desc" class="banner-desc">Gravedad estándar &bull; Oleada inicial</p>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="overlay-pause" class="screen-overlay">
+          <div class="overlay-card compact-card">
+            <h2 class="overlay-heading">PAUSA</h2>
+            <p class="overlay-text">Pulsa P o el botón para continuar defendiendo el sector.</p>
+            <div class="button-row">
+              <button id="btn-resume" class="arcade-btn primary-btn" type="button">RESUME</button>
+              <button id="btn-restart-pause" class="arcade-btn secondary-btn" type="button">RESTART</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div id="overlay-gameover" class="screen-overlay">
+          <div class="overlay-card compact-card danger-card">
+            <h2 class="overlay-heading danger-text">GAME OVER</h2>
+            <p id="gameover-reason" class="overlay-text">La defensa planetaria ha caído.</p>
+            <div class="final-stats">
+              <div><span>SCORE:</span> <strong id="go-score">00000</strong></div>
+              <div><span>HI-SCORE:</span> <strong id="go-hiscore">00000</strong></div>
+              <div><span>SECTOR:</span> <strong id="go-planet">MARS</strong></div>
+            </div>
+            <p id="go-new-record" class="record-badge hidden">NEW HI-SCORE!</p>
+            <button id="btn-retry" class="arcade-btn primary-btn" type="button">PLAY AGAIN</button>
+          </div>
+        </div>
+
+        <!-- VICTORY OVERLAY -->
+        <div id="overlay-victory" class="screen-overlay">
+          <div class="overlay-card compact-card victory-card">
+            <p class="arcade-kicker">SISTEMA SOLAR A SALVO</p>
+            <h2 class="overlay-heading victory-text">VICTORIA</h2>
+            <p class="overlay-text">
+              Has destruido la Nave Nodriza en la Luna y repelido la invasión alienígena.
+            </p>
+            <div class="final-stats">
+              <div><span>FINAL SCORE:</span> <strong id="vic-score">00000</strong></div>
+              <div><span>HI-SCORE:</span> <strong id="vic-hiscore">00000</strong></div>
+              <div><span>INVASORES:</span> <strong id="vic-kills">0</strong></div>
+            </div>
+            <p id="vic-new-record" class="record-badge hidden">NEW HI-SCORE!</p>
+            <button id="btn-play-again" class="arcade-btn primary-btn" type="button">PLAY AGAIN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Quick Controls Bar -->
+      <footer class="cabinet-footer">
+        <span>[A/D o &larr;&rarr;] Mover</span>
+        <span>[W/&uarr;/Espacio] Saltar</span>
+        <span>[S/&darr;] Bajar plataforma</span>
+        <span>[Z/Enter] Disparo vertical</span>
+        <span>[Clic] Disparo direccional</span>
+        <span>[M] Audio &bull; [P] Pausa</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
